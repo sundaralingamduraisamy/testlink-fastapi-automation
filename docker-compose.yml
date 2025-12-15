@@ -1,0 +1,47 @@
+networks:
+  testlink:
+    name: testlink
+
+services:
+  db:
+    image: mysql:8.3.0
+    user: mysql
+    restart: unless-stopped
+    networks:
+      - testlink
+    environment:
+      MYSQL_ROOT_PASSWORD: teste
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: testlink
+      MYSQL_USER: teste
+      MYSQL_PASSWORD: teste
+    volumes:
+      - mysql:/var/lib/mysql
+
+  maildev:
+    image: maildev/maildev:latest
+    restart: unless-stopped
+    networks:
+      - testlink
+    ports:
+      - "1080:1080"
+      - "1025:1025"
+    environment:
+      NODE_TLS_REJECT_UNAUTHORIZED: "0"
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - db
+      - maildev
+    networks:
+      - testlink
+    ports:
+      - "8090:80"
+    volumes:
+      - ./logs:/var/testlink/logs
+      - ./upload_area:/var/testlink/upload_area
+
+volumes:
+  mysql:
